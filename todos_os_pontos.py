@@ -1,3 +1,4 @@
+
 import cv2
 import pandas as pd
 import numpy as np
@@ -7,17 +8,26 @@ from fastdtw import fastdtw
 from scipy.spatial.distance import euclidean
 
 # --- Configurações ---
-VIDEO_1_PATH = 'videos/bom_dia_1.mp4'
-VIDEO_2_PATH = 'videos/bom_dia_2.mp4'
-OUTPUT_VIDEO_PATH = 'comparativo_total_2d.mp4'
-PARQUET_1 = 'parquets/bom_dia_1.parquet'
-PARQUET_2 = 'parquets/bom_dia_2.parquet'
 
-def get_all_2d_columns(df):
+input1 = 'bom_dia_1'
+input2 = 'bom_dia_5'
+sign1,_= input1.rsplit("_",1)
+sign2,_= input1.rsplit("_",1)
+
+VIDEO_1_PATH = f'data/{sign1}/{input1}.mp4'
+VIDEO_2_PATH = f'data/{sign2}/{input2}.mp4'
+
+PARQUET_1 = f'data/{sign1}/{input1}.parquet'
+PARQUET_2 = f'data/{sign2}/{input2}.parquet'
+
+OUTPUT_VIDEO_PATH = 'comparativo_total_2d.mp4'
+
+
+def get_all_2d_columns(df:pd.DataFrame) -> list[str]:
     """Retorna todas as colunas x e y de pose e hands."""
     return [col for col in df.columns if col.endswith(('_x', '_y'))]
 
-def plot_debug_dtw(path, df1, df2, distance):
+def plot_debug_dtw(path:str, df1:pd.DataFrame, df2:pd.DataFrame, distance:int) -> None:
     """Gera um gráfico do caminho de alinhamento (Warping Path)."""
     path_x = [p[0] for p in path]
     path_y = [p[1] for p in path]
@@ -32,7 +42,7 @@ def plot_debug_dtw(path, df1, df2, distance):
     plt.grid(True, alpha=0.3)
     plt.show()
 
-def get_dtw_path(df1, df2, cols):
+def get_dtw_path(df1:pd.DataFrame, df2:pd.DataFrame, cols:list[str]):
     """Calcula DTW e fornece métricas de erro para debugging."""
     s1 = df1[cols].ffill().bfill().fillna(0).values
     s2 = df2[cols].ffill().bfill().fillna(0).values
@@ -52,7 +62,7 @@ def get_dtw_path(df1, df2, cols):
     
     return path, distance
 
-def process_video(vid1_path, vid2_path, df1, df2, path, cols, output_path):
+def process_video(vid1_path:str, vid2_path:str, df1:pd.DataFrame, df2:pd.DataFrame, path:str, cols:list[str], output_path:str):
     cap1 = cv2.VideoCapture(vid1_path)
     cap2 = cv2.VideoCapture(vid2_path)
     
@@ -125,7 +135,7 @@ def process_video(vid1_path, vid2_path, df1, df2, path, cols, output_path):
 
     return point_errors
 
-def plot_final_analysis(errors):
+def plot_final_analysis(errors)->None:
     """Gera gráfico de barras com a divergência média de cada ponto."""
     avg_errors = {pt: np.mean(err) for pt, err in errors.items() if err}
     sorted_items = sorted(avg_errors.items(), key=lambda x: x[1], reverse=True)[:25]
@@ -148,19 +158,22 @@ if __name__ == "__main__":
         df1 = pd.read_parquet(PARQUET_1)
         df2 = pd.read_parquet(PARQUET_2)
         
-        target_cols = get_all_2d_columns(df1)
+        cols1 = set(get_all_2d_columns(df1))
+        cols2 = set(get_all_2d_columns(df2))
         
+        common_cols = sorted(list(cols1.intersection(cols2)))
+
         # 1. Alinhamento e Debug de Distância
-        sync_path, total_distance = get_dtw_path(df1, df2, target_cols)
+        sync_path, total_distance = get_dtw_path(df1, df2, common_cols)
         
         # 2. Visualização do Warping Path
         plot_debug_dtw(sync_path, df1, df2, total_distance)
         
         # 3. Processamento do vídeo e erro temporal
-        errors_data = process_video(VIDEO_1_PATH, VIDEO_2_PATH, df1, df2, sync_path, target_cols, OUTPUT_VIDEO_PATH)
+        errors_data = process_video(VIDEO_1_PATH, VIDEO_2_PATH, df1, df2, sync_path, common_cols, OUTPUT_VIDEO_PATH)
         
         # 4. Análise final por ponto
         plot_final_analysis(errors_data)
         print(f"Processo concluído. Vídeo salvo em: {OUTPUT_VIDEO_PATH}")
     else:
-        print("Erro: Arquivos Parquet não encontrados. Verifique os caminhos.")
+        print("Erro: Arquivos não encontrados. Verifique os caminhos.")
