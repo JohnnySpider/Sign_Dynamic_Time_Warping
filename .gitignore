@@ -218,6 +218,8 @@ __marimo__/
 
 
 # Data
+data/
 debug/
 error/
 temporal/
+videos/
