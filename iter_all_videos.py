@@ -5,13 +5,12 @@ import os
 import matplotlib.pyplot as plt
 from fastdtw import fastdtw
 from scipy.spatial.distance import euclidean
-from itertools import combinations
 
 from itertools import combinations
 
 # --- Configurações ---
 
-DATA_DIR = 'data'
+DATA_DIR = 'olas'
 OUTPUT_DIR = 'comparativos_output'
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -77,6 +76,7 @@ def process_video(vid1_path, vid2_path, df1: pd.DataFrame, df2: pd.DataFrame, pa
     while True:
         ret2, f2 = cap2.read()
         if not ret2: break
+        f2 = cv2.resize(f2, (width, height))
         frames2.append(f2)
 
     print("Renderizando vídeo comparativo...")
