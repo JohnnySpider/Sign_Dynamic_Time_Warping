@@ -32,6 +32,7 @@ def plot_debug_dtw(path, df1: pd.DataFrame, df2: pd.DataFrame, distance, outputp
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.savefig(f"debug/debug_{outputprefix}.png")
+    plt.close()
 
 def get_dtw_path(df1: pd.DataFrame, df2: pd.DataFrame, cols: list[str]):
     """Calcula DTW e fornece métricas de erro para debugging."""
@@ -121,6 +122,7 @@ def process_video(vid1_path, vid2_path, df1: pd.DataFrame, df2: pd.DataFrame, pa
     plt.title("Divergência frame a frame (DTW path)")
     plt.ylabel("Erro")
     plt.savefig(f"temporal/temporal_error_{outputprefix}.png")
+    plt.close()
 
     return point_errors
 
@@ -141,6 +143,7 @@ def plot_final_analysis(errors, outputprefix)-> None:
     plt.gca().invert_yaxis()
     plt.tight_layout()
     plt.savefig(f"error/bar_error_{outputprefix}.png")
+    plt.close()
 
 
 
