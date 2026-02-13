@@ -184,13 +184,17 @@ if __name__ == "__main__":
         df1 = pd.read_parquet(signal_a['parquet'])
         df2 = pd.read_parquet(signal_b['parquet'])
         
+        cols1 = set(get_all_2d_columns(df1))
+        cols2 = set(get_all_2d_columns(df2))
+        
+        common_cols = sorted(list(cols1.intersection(cols2)))
+
         output_prefix = f"cmp_{signal_a['name']}_vs_{signal_b['name']}"
         output_video = f"videos/{output_prefix}_video.mp4"
         
-        target_cols = get_all_2d_columns(df1)
         
         try:
-            sync_path, total_distance = get_dtw_path(df1, df2, target_cols)
+            sync_path, total_distance = get_dtw_path(df1, df2, common_cols)
             
             plot_debug_dtw(sync_path, df1, df2, total_distance,output_prefix)
             
@@ -200,7 +204,7 @@ if __name__ == "__main__":
                 df1, 
                 df2, 
                 sync_path, 
-                target_cols, 
+                common_cols, 
                 output_video,
                 output_prefix
             )
