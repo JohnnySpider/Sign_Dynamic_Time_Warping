@@ -24,11 +24,11 @@ def compare_pair(file1_info, file2_info):
     df1 = pd.read_parquet(file1_info['parquet'])
     df2 = pd.read_parquet(file2_info['parquet'])
     
-    # Get columns for both
+
     cols1 = set(get_all_2d_columns(df1))
     cols2 = set(get_all_2d_columns(df2))
     
-    # Intersection: Only use columns that exist in BOTH files
+
     common_cols = sorted(list(cols1.intersection(cols2)))
     
     if not common_cols:
@@ -44,15 +44,14 @@ def compare_pair(file1_info, file2_info):
     
     return {"pair": pair_name, "distance": dist, "avg_distance": avg_dist}
 
-def main():
-    # 1. Mapear todos os sinais disponíveis
+
+
+if __name__ == "__main__":
     signals_map = []
     
-    # Varre as subpastas em /data
     for signal_name in os.listdir(DATA_DIR):
         signal_path = os.path.join(DATA_DIR, signal_name)
         if os.path.isdir(signal_path):
-            # Encontrar pares de video/parquet
             files = os.listdir(signal_path)
             parquets = [f for f in files if f.endswith('.parquet')]
             
@@ -67,7 +66,6 @@ def main():
                         'parquet': os.path.join(signal_path, p)
                     })
 
-    # 2. Gerar todas as combinações possíveis (All-to-All)
     all_pairs = list(combinations(signals_map, 2))
     print(f"Total de sinais encontrados: {len(signals_map)}")
     print(f"Total de comparações a realizar: {len(all_pairs)}")
@@ -77,10 +75,6 @@ def main():
         res = compare_pair(f1, f2)
         results.append(res)
 
-    # 3. Salvar Relatório de Rankings
     df_results = pd.DataFrame(results)
     df_results.to_csv(os.path.join(OUTPUT_DIR, 'ranking_similaridade.csv'), index=False)
     print("\nRanking de similaridade salvo em 'ranking_similaridade.csv'")
-
-if __name__ == "__main__":
-    main()
