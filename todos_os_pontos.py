@@ -11,8 +11,8 @@ from scipy.spatial.distance import euclidean
 
 input1 = 'bom_dia_1'
 input2 = 'bom_dia_5'
-sign1,_= input1.rsplit("_",1)
-sign2,_= input1.rsplit("_",1)
+sign1= input1.rsplit("_",1)[0]
+sign2= input2.rsplit("_",1)[0]
 
 VIDEO_1_PATH = f'data/{sign1}/{input1}.mp4'
 VIDEO_2_PATH = f'data/{sign2}/{input2}.mp4'
