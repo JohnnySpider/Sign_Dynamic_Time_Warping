@@ -10,7 +10,7 @@ from itertools import combinations
 
 # --- Configurações ---
 
-DATA_DIR = 'olas'
+DATA_DIR = 'data'
 OUTPUT_DIR = 'comparativos_output'
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
