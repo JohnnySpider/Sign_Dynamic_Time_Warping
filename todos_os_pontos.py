@@ -9,16 +9,18 @@ from scipy.spatial.distance import euclidean
 
 # --- Configurações ---
 
-input1 = 'bom_dia_1'
-input2 = 'bom_dia_5'
-sign1= input1.rsplit("_",1)[0]
-sign2= input2.rsplit("_",1)[0]
+input1 = 'bom_dia_3'
+input2 = 'bom_dia_3'
+sign1 = input1.rsplit("_", 1)[0]
+sign2 = input2.rsplit("_", 1)[0]
+author1 = 'aranha'
+author2 = 'lurian'
 
-VIDEO_1_PATH = f'data/{sign1}/{input1}.mp4'
-VIDEO_2_PATH = f'data/{sign2}/{input2}.mp4'
+VIDEO_1_PATH = f'data/{sign1}_{author1}/{input1}_{author1}.mp4'
+VIDEO_2_PATH = f'data/{sign2}_{author2}/{input2}_{author2}.mp4'
 
-PARQUET_1 = f'data/{sign1}/{input1}.parquet'
-PARQUET_2 = f'data/{sign2}/{input2}.parquet'
+PARQUET_1 = f'data/{sign1}_{author1}/{input1}_{author1}.parquet'
+PARQUET_2 = f'data/{sign2}_{author2}/{input2}_{author2}.parquet'
 
 OUTPUT_VIDEO_PATH = 'comparativo_total_2d.mp4'
 
@@ -85,6 +87,7 @@ def process_video(vid1_path:str, vid2_path:str, df1:pd.DataFrame, df2:pd.DataFra
     while True:
         ret2, f2 = cap2.read()
         if not ret2: break
+        f2 = cv2.resize(f2, (width, height))
         frames2.append(f2)
 
     print("Renderizando vídeo comparativo...")
